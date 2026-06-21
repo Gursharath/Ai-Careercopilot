@@ -175,7 +175,7 @@ AI: ${data.response}
     }
 
     return (
-        <div className="relative max-w-6xl mx-auto w-full min-h-screen text-white">
+        <div className="relative max-w-none w-full min-h-screen text-white">
             {/* Hero */}
             <motion.div
                 initial={{

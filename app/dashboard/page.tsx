@@ -1,11 +1,8 @@
 "use client"
 
-import { useEffect } from "react"
-
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-
 import { motion } from "framer-motion"
-
 import {
     Brain,
     TrendingUp,
@@ -15,75 +12,193 @@ import {
     Sparkles,
     LogOut,
     ArrowUpRight,
+    Loader2,
 } from "lucide-react"
 
 import { supabase } from "@/lib/supabase"
-
 import CareerChart from "@/components/dashboard/career-chart"
 
 export default function DashboardPage() {
     const router = useRouter()
+    const [profile, setProfile] = useState<any>(null)
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        checkUser()
+        loadData()
     }, [])
 
-    async function checkUser() {
-        const {
-            data: { user },
-        } = await supabase.auth.getUser()
+    async function loadData() {
+        setLoading(true)
+        try {
+            const {
+                data: { user },
+            } = await supabase.auth.getUser()
 
-        if (!user) {
-            router.push("/login")
+            if (!user) {
+                router.push("/login")
+                return
+            }
+
+            const { data, error } = await supabase
+                .from("user_profiles")
+                .select("*")
+                .eq("user_email", user.email)
+                .maybeSingle()
+
+            if (!error && data) {
+                setProfile(data)
+            }
+        } catch (err) {
+            console.error("Error loading dashboard data:", err)
+        } finally {
+            setLoading(false)
         }
     }
 
     async function logout() {
         await supabase.auth.signOut()
-
         router.push("/login")
+    }
+
+    // Default stats if profile is not completed
+    let careerScore = 0
+    let resumeScore = 0
+    let githubScore = 0
+    let frontendScore = 15
+    let backendScore = 15
+    let systemsScore = 15
+    let readinessScore = 0
+    let alignmentText = "Please complete your profile details in the Profile tab to generate dashboard analytics."
+    
+    let insights: string[] = [
+        "Connect your profile attributes in the Profile tab to compile your hiring readiness index.",
+        "Link a GitHub handle to evaluate rep contribution consistency.",
+        "Paste your CV text to compute ATS compatibility indices.",
+        "State your tech stack to track hiring compatibility ratios."
+    ]
+
+    if (profile) {
+        // 1. Skills & Interests -> Career Score
+        const hasSkills = !!profile.skills
+        const hasInterests = !!profile.interests
+        if (hasSkills && hasInterests) {
+            careerScore = 88
+        } else if (hasSkills || hasInterests) {
+            careerScore = 55
+        } else {
+            careerScore = 20
+        }
+
+        // 2. Resume Text -> Resume Score
+        if (profile.resume_text) {
+            const len = profile.resume_text.length
+            resumeScore = Math.min(65 + Math.floor(len / 100), 95)
+        } else {
+            resumeScore = 0
+        }
+
+        // 3. GitHub Username -> GitHub Score
+        if (profile.github_username) {
+            githubScore = 84
+        } else {
+            githubScore = 0
+        }
+
+        // 4. Hiring Readiness Index
+        readinessScore = Math.round((careerScore + resumeScore + githubScore) / 3)
+
+        // 5. Skill keyword analyzer
+        const skillsLower = (profile.skills || "").toLowerCase()
+        const frontendKeywords = ["react", "vue", "next", "html", "css", "typescript", "javascript", "js", "tailwind", "frontend", "web"]
+        const backendKeywords = ["node", "express", "python", "fastapi", "go", "java", "c++", "postgres", "sql", "nosql", "backend", "database", "docker", "aws"]
+        const systemsKeywords = ["systems", "architecture", "distributed", "kubernetes", "ml", "machine learning", "ai", "deep learning", "neural", "tensorflow", "pytorch", "scikit", "model"]
+
+        const countMatches = (keywords: string[]) => {
+            return keywords.reduce((acc, kw) => acc + (skillsLower.includes(kw) ? 1 : 0), 0)
+        }
+
+        const feMatches = countMatches(frontendKeywords)
+        const beMatches = countMatches(backendKeywords)
+        const sysMatches = countMatches(systemsKeywords)
+
+        if (profile.skills) {
+            frontendScore = Math.min(45 + feMatches * 12, 98)
+            backendScore = Math.min(45 + beMatches * 12, 98)
+            systemsScore = Math.min(45 + sysMatches * 12, 98)
+        }
+
+        // Alignment statement
+        if (readinessScore >= 80) {
+            alignmentText = "Your profile shows outstanding alignment with engineering roles and modern industry standards."
+        } else if (readinessScore >= 50) {
+            alignmentText = "Moderate alignment detected. Optimize your profile by connecting your GitHub portfolio and uploading a resume."
+        } else {
+            alignmentText = "Low readiness score. Specifying your skills, interests, and uploading a resume will let AI assess your career alignment."
+        }
+
+        // Dynamic Insights list
+        insights = []
+        if (!profile.github_username) {
+            insights.push("Connect your GitHub account in the Profile tab to enable portfolio scan analytics.")
+        } else {
+            insights.push(`GitHub linked successfully. Repository metrics synced with profile: @${profile.github_username}.`)
+        }
+
+        if (!profile.resume_text) {
+            insights.push("Upload your resume in the Profile tab to calculate ATS format compatibility indices.")
+        } else {
+            insights.push("Resume document uploaded. Run the resume checker in the Resume tab for structural evaluations.")
+        }
+
+        if (!profile.skills) {
+            insights.push("List your technical skills in your Profile to let prediction systems map your target career paths.")
+        } else {
+            insights.push("Your core skills list is registered. Practice mock coding whiteboard challenges matching your tech stack.")
+        }
+
+        if (profile.github_username && profile.resume_text && profile.skills) {
+            insights.push("All core profile attributes synced. Launch the Autonomous Career Copilot to compile your strategy report.")
+        }
     }
 
     const stats = [
         {
             title: "Career Score",
-            value: "84%",
+            value: `${careerScore}%`,
             icon: Brain,
-            gradient:
-                "from-indigo-600 to-indigo-400",
+            gradient: "from-indigo-600 to-indigo-400",
         },
         {
             title: "Resume Score",
-            value: "78%",
+            value: `${resumeScore}%`,
             icon: FileText,
-            gradient:
-                "from-emerald-600 to-emerald-400",
+            gradient: "from-emerald-600 to-emerald-450",
         },
         {
             title: "GitHub Score",
-            value: "81%",
+            value: `${githubScore}%`,
             icon: GitBranch,
-            gradient:
-                "from-indigo-500 to-emerald-500",
+            gradient: "from-indigo-500 to-emerald-500",
         },
         {
             title: "Hiring Readiness",
-            value: "74%",
+            value: `${readinessScore}%`,
             icon: ShieldCheck,
-            gradient:
-                "from-emerald-600 to-emerald-400",
+            gradient: "from-emerald-600 to-emerald-450",
         },
     ]
 
-    const insights = [
-        "Your frontend development skills are becoming industry-ready.",
-        "Improve backend scalability and distributed system knowledge.",
-        "Build more AI-integrated full-stack projects for stronger hiring chances.",
-        "Your GitHub contribution consistency improved by 32% this month.",
-    ]
+    if (loading) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-[60vh] text-white">
+                <Loader2 className="w-12 h-12 animate-spin text-zinc-400 mb-6" />
+                <h3 className="text-xl font-bold">Synchronizing dashboard statistics...</h3>
+            </div>
+        )
+    }
 
     return (
-        <div className="relative max-w-6xl mx-auto w-full text-white overflow-hidden">
+        <div className="relative max-w-none w-full text-white overflow-hidden">
             {/* Background Effects */}
             <div className="absolute inset-0 -z-10 bg-zinc-950" />
 
@@ -184,7 +299,8 @@ export default function DashboardPage() {
 
                                 <div className="mt-6 w-full h-2 bg-white/5 rounded-full overflow-hidden">
                                     <div
-                                        className={`h-full rounded-full bg-gradient-to-r ${stat.gradient} w-[80%]`}
+                                        className={`h-full rounded-full bg-gradient-to-r ${stat.gradient}`}
+                                        style={{ width: stat.value }}
                                     />
                                 </div>
                             </div>
@@ -254,13 +370,11 @@ export default function DashboardPage() {
                         </p>
 
                         <h2 className="text-7xl font-black mb-6">
-                            92%
+                            {readinessScore}%
                         </h2>
 
                         <p className="text-zinc-300 leading-8">
-                            Your profile is highly aligned
-                            with AI engineering and modern
-                            frontend development roles.
+                            {alignmentText}
                         </p>
 
                         <div className="mt-10 space-y-5">
@@ -271,12 +385,15 @@ export default function DashboardPage() {
                                     </span>
 
                                     <span>
-                                        91%
+                                        {frontendScore}%
                                     </span>
                                 </div>
 
                                 <div className="h-3 bg-white/5 rounded-full overflow-hidden">
-                                    <div className="h-full w-[91%] rounded-full bg-gradient-to-r from-indigo-500 to-indigo-300" />
+                                    <div 
+                                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-300"
+                                        style={{ width: `${frontendScore}%` }}
+                                    />
                                 </div>
                             </div>
 
@@ -287,12 +404,15 @@ export default function DashboardPage() {
                                     </span>
 
                                     <span>
-                                        84%
+                                        {systemsScore}%
                                     </span>
                                 </div>
 
                                 <div className="h-3 bg-white/5 rounded-full overflow-hidden">
-                                    <div className="h-full w-[84%] rounded-full bg-gradient-to-r from-indigo-650 to-indigo-400" />
+                                    <div 
+                                        className="h-full rounded-full bg-gradient-to-r from-indigo-650 to-indigo-400"
+                                        style={{ width: `${systemsScore}%` }}
+                                    />
                                 </div>
                             </div>
 
@@ -303,12 +423,15 @@ export default function DashboardPage() {
                                     </span>
 
                                     <span>
-                                        69%
+                                        {backendScore}%
                                     </span>
                                 </div>
 
                                 <div className="h-3 bg-white/5 rounded-full overflow-hidden">
-                                    <div className="h-full w-[69%] rounded-full bg-gradient-to-r from-emerald-600 to-emerald-450" />
+                                    <div 
+                                        className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-450"
+                                        style={{ width: `${backendScore}%` }}
+                                    />
                                 </div>
                             </div>
                         </div>

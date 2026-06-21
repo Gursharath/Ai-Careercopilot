@@ -79,7 +79,7 @@ export default function JobTrendsPage() {
     }
 
     return (
-        <div className="relative max-w-6xl mx-auto w-full text-white">
+        <div className="relative max-w-none w-full text-white">
             {/* Hero */}
             <motion.div
                 initial={{

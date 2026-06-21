@@ -192,7 +192,7 @@ export default function InterviewPage() {
     }
 
     return (
-        <div className="relative max-w-6xl mx-auto w-full text-white overflow-hidden">
+        <div className="relative max-w-none w-full text-white overflow-hidden">
             {/* Background Glow */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10 bg-zinc-950" />
 

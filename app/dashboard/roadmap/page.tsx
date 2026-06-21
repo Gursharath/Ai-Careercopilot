@@ -82,7 +82,7 @@ export default function RoadmapPage() {
     }
 
     return (
-        <div className="relative max-w-6xl mx-auto w-full text-white overflow-hidden">
+        <div className="relative max-w-none w-full text-white overflow-hidden">
             {/* Background Glow */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10 bg-zinc-950" />
 
@@ -199,8 +199,8 @@ export default function RoadmapPage() {
                         {/* Skills */}
                         <div className="rounded-[32px] border border-white/10 bg-black/20 backdrop-blur-2xl p-8">
                             <div className="flex items-center gap-4 mb-6">
-                                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center">
-                                    <Zap className="w-7 h-7 text-white" />
+                                <div className="w-14 h-14 rounded-2xl bg-cyan-950 border border-cyan-800/50 flex items-center justify-center">
+                                    <Zap className="w-7 h-7 text-cyan-400" />
                                 </div>
 
                                 <div>

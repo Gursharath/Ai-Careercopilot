@@ -207,7 +207,7 @@ export default function CopilotPage() {
     }
 
     return (
-        <div className="relative max-w-6xl mx-auto w-full text-white overflow-hidden min-h-screen">
+        <div className="relative max-w-none w-full text-white overflow-hidden min-h-screen">
             {/* Background Radial Glow */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10 bg-zinc-950" />
 
@@ -451,8 +451,8 @@ export default function CopilotPage() {
                         {/* Top Bar actions */}
                         <div className="flex justify-between items-center px-8 py-6 border-b border-white/10 bg-white/[0.01]">
                             <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center shadow-lg">
-                                    <Cpu className="w-6 h-6 text-white" />
+                                <div className="w-12 h-12 rounded-2xl bg-cyan-950 border border-cyan-800/50 flex items-center justify-center text-cyan-400 shadow-lg">
+                                    <Cpu className="w-6 h-6 text-cyan-400" />
                                 </div>
                                 <div>
                                     <h3 className="text-2xl font-black">Autonomous Strategy Report</h3>
@@ -500,13 +500,13 @@ export default function CopilotPage() {
                                                 <h1 className="text-5xl font-black tracking-tight text-white mb-4">
                                                     {children}
                                                 </h1>
-                                                <div className="w-28 h-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-emerald-500" />
+                                                <div className="w-28 h-1 rounded-full bg-cyan-500" />
                                             </div>
                                         ),
                                         h2: ({ children }) => (
                                             <div className="mt-12 mb-6 flex items-center gap-4">
-                                                <div className="w-11 h-11 rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-600/20 to-emerald-500/20 flex items-center justify-center shrink-0">
-                                                    <Stars className="w-5 h-5 text-emerald-400" />
+                                                <div className="w-11 h-11 rounded-2xl border border-white/10 bg-cyan-950 flex items-center justify-center shrink-0">
+                                                    <Stars className="w-5 h-5 text-cyan-400" />
                                                 </div>
                                                 <h2 className="text-3xl font-black text-white">{children}</h2>
                                             </div>
@@ -520,7 +520,7 @@ export default function CopilotPage() {
                                         ul: ({ children }) => <ul className="space-y-4 my-8">{children}</ul>,
                                         li: ({ children }) => (
                                             <li className="flex items-start gap-4 rounded-2xl border border-white/5 bg-white/[0.02] px-5 py-4 hover:bg-white/[0.04] transition duration-300">
-                                                <div className="mt-2 w-2.5 h-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 shrink-0" />
+                                                <div className="mt-2 w-1.5 h-1.5 rounded-full bg-cyan-500 shrink-0" />
                                                 <span className="text-slate-300 leading-8">{children}</span>
                                             </li>
                                         ),

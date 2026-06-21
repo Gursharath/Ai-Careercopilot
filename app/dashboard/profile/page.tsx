@@ -153,7 +153,7 @@ export default function ProfilePage() {
     }
 
     return (
-        <div className="relative max-w-6xl mx-auto w-full text-white min-h-screen">
+        <div className="relative max-w-none w-full text-white min-h-screen">
             {/* Hero Section */}
             <motion.div
                 initial={{ opacity: 0, y: 20 }}

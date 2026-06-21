@@ -47,7 +47,7 @@ export default function Navbar({
             className="sticky top-0 z-[999] w-full"
         >
             {/* Background */}
-            <div className="absolute inset-0 bg-[#070a13]/80 backdrop-blur-3xl border-b border-slate-900" />
+            <div className="absolute inset-0 bg-zinc-950/80 backdrop-blur-3xl border-b border-slate-900" />
 
             <div className="relative h-24 px-4 lg:px-8 flex items-center justify-between">
 
@@ -139,7 +139,7 @@ export default function Navbar({
                     {/* Notifications */}
                     <button className="relative group w-14 h-14 rounded-2xl border border-slate-800 bg-slate-950/20 backdrop-blur-xl flex items-center justify-center hover:bg-slate-900/20 transition-all duration-300">
 
-                        <div className="absolute top-3 right-3 w-3 h-3 rounded-full bg-indigo-500 border-2 border-[#070a13] animate-pulse" />
+                        <div className="absolute top-3 right-3 w-3 h-3 rounded-full bg-indigo-500 border-2 border-zinc-950 animate-pulse" />
 
                         <Bell className="relative w-5 h-5 text-white" />
                     </button>
